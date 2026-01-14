@@ -1,73 +1,115 @@
-# React + TypeScript + Vite
+# Quiz Application (India GK)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern **India-focused General Knowledge quiz web app** built with **React + TypeScript + Vite**.
 
-Currently, two official plugins are available:
+The app loads a large question bank from `public/questions.json` and serves a **new set of 50 questions per round**. It also avoids repeating questions across rounds (until the pool is exhausted) using a lightweight `localStorage` history.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## React Compiler
+- **50 questions per round**
+- **Fresh questions on every restart** (tracks used question IDs)
+- **Reset Question History** button (clears used history)
+- **Async question bank loading** from `public/questions.json` with fallback
+- **Metadata support** (category, difficulty, state, hint, source)
+- **Modern UI** (glass cards, chips, progress bar, responsive layout)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the ESLint configuration
+- React
+- TypeScript
+- Vite
+- ESLint
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Getting Started
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### 1) Install dependencies
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### 2) Run the app
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+npm run dev
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Then open:
+
+```text
+http://localhost:5173/
+```
+
+### Build for production
+
+```bash
+npm run build
+```
+
+### Preview production build
+
+```bash
+npm run preview
+```
+
+## Question Bank
+
+The app loads questions from:
+
+```text
+public/questions.json
+```
+
+### Question format
+
+Each question uses this schema:
+
+```json
+{
+  "id": 1,
+  "question": "What is the capital of India?",
+  "options": ["Mumbai", "New Delhi", "Kolkata", "Chennai"],
+  "correctAnswer": 1,
+  "category": "Geography",
+  "difficulty": "easy",
+  "state": "Delhi",
+  "hint": "It is also the seat of the Government of India.",
+  "source": "NCERT"
+}
+```
+
+Notes:
+
+- `correctAnswer` is the **0-based index** of the correct option.
+- Optional fields: `category`, `difficulty`, `state`, `hint`, `source`.
+
+## How “Different Questions Each Time” Works
+
+- The app stores used question IDs in `localStorage` under:
+  - `quiz_used_question_ids_v1`
+- On each Start/Restart, it samples from **unused** questions first.
+- If there aren’t enough unused questions left to fill a round, the history auto-resets.
+
+You can manually clear it using the **Reset Question History** button on the Start/Results screen.
+
+## Configuration
+
+To change the number of questions per round, edit:
+
+```text
+src/App.tsx → QUESTIONS_PER_ROUND
+```
+
+## Deploy
+
+This is a standard Vite app and can be deployed easily to:
+
+- Vercel
+- Netlify
+- GitHub Pages (with a Vite static deploy setup)
+
+Build output is generated in:
+
+```text
+dist/
 ```
